@@ -49,7 +49,7 @@ Para atualizar, repita os passos. O que você preencheu nas teclas e a pasta `da
 | Sessões (3 a 5 lado a lado) | Uma sessão por tecla, com o pedido escrito quando ela espera você | Mostra o contexto e os agentes dela; segurar abre no app |
 | Agentes | Quantos agentes estão rodando | Lista todos nas teclas de sessões |
 
-Os limites ficam verdes até 59%, amarelos de 60% a 84% e vermelhos a partir de 85%. Eles precisam de uma [tarefa agendada](docs/limites-do-plano.md); o resto funciona assim que você instala.
+Os limites ficam verdes até 59%, amarelos de 60% a 84% e vermelhos a partir de 85%. Eles precisam de um [mod do Claude Code ou de uma tarefa agendada](docs/limites-do-plano.md); o resto funciona assim que você instala.
 
 **A tecla nunca aprova nada por você.** Ela mostra o que está sendo pedido e abre a sessão; a resposta você dá no app.
 

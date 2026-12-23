@@ -1,12 +1,32 @@
 # Mostrar os limites do plano
 
-As teclas de limite mostram os mesmos percentuais que o app do Claude. O plugin não acessa a sua conta: quem consulta os números é o próprio Claude, numa tarefa agendada. A resposta fica no histórico da sessão, no seu PC, e o plugin lê de lá.
+As teclas de limite mostram os mesmos percentuais que o app do Claude. O plugin não acessa a sua conta: quem consulta os números é o próprio Claude, no seu PC. Há dois jeitos, e o primeiro é o melhor:
 
-Sem isso, as três teclas de limite mostram "sem dados". As outras funcionam normalmente.
+| Jeito | Atualiza | Gasta do seu limite |
+| --- | --- | --- |
+| [Mod](#instalar-o-mod) | A cada mudança e de minuto em minuto, com uma sessão aberta | Não |
+| [Tarefa agendada](#criar-a-tarefa) | De hora em hora, com o app aberto | Um pouco, a cada vez |
+
+Sem nenhum dos dois, as três teclas de limite mostram "sem dados". As outras funcionam normalmente.
+
+## Instalar o mod
+
+O `deck-limits` é uma extensão pequena do Claude Code, testada na versão 2.1.355. Ele usa a consulta de uso do próprio app e não passa pelo modelo, por isso não gasta tokens.
+
+1. Abra o Claude Code num terminal e digite:
+
+   ```text
+   /plugin install deck-limits --marketplace FEJAPA/claude-streamdeck
+   ```
+
+2. Confirme e escolha o escopo de usuário, para valer em todas as sessões.
+3. Feche e abra as sessões do Claude. Em cerca de um minuto as teclas mostram os números.
+
+O limite por modelo só vem com uma sessão aberta no app do Claude para computador. Só com o terminal, o mod atualiza a janela de 5 horas e a semanal.
 
 ## Criar a tarefa
 
-Você precisa do app do Claude para computador, com a aba Code.
+Use este jeito se não quiser instalar o mod. Você precisa do app do Claude para computador, com a aba Code.
 
 1. No app, abra uma sessão na aba **Code** e peça: *"Crie uma tarefa agendada que roda de hora em hora, com o texto abaixo."*
 2. Cole o texto. **Mantenha a primeira linha como está:** é por ela que o plugin reconhece as execuções da tarefa e não mostra aviso delas nas teclas.
@@ -31,19 +51,22 @@ Qualquer sessão que consulte o uso do plano também atualiza as teclas. A taref
 - Se o seu plano não tiver limite separado por modelo, essa tecla mostra "sem dados". É normal.
 - Depois da hora de renovar, a tecla mostra "resetou" até a próxima consulta.
 
-Se as três teclas mostrarem "sem dados", abra a última execução da tarefa no app e veja se ela respondeu com os percentuais.
+Se as três teclas mostrarem "sem dados":
+
+- **Com o mod:** veja se o arquivo `%USERPROFILE%\.claude-deck\limits.json` existe. Se não existir, confira se o mod está ligado, em `/plugin`, e se há uma sessão aberta.
+- **Com a tarefa:** abra a última execução no app e veja se ela respondeu com os percentuais.
 
 ## Usar outro programa
 
-Se preferir outra fonte, grave o arquivo `%USERPROFILE%\.claude-deck\limits.json`. Entre o arquivo e o histórico, vale o mais novo. Os valores aqui são um exemplo:
+Se preferir outra fonte, grave o arquivo `%USERPROFILE%\.claude-deck\limits.json`. O campo `at`, opcional, é a hora da leitura; sem ele, vale a hora do arquivo. Entre o arquivo e o histórico das sessões, vale a leitura mais nova de cada limite. Os valores aqui são um exemplo:
 
 ```json
 {
   "windows": [
-    { "label": "5-hour limit", "percentUsed": 23, "resetsAt": "2026-01-10T18:00:00Z" },
+    { "label": "5-hour limit", "percentUsed": 23, "resetsAt": "2026-01-10T18:00:00Z", "at": "2026-01-10T15:30:00Z" },
     { "label": "Weekly · all models", "percentUsed": 41, "resetsAt": "2026-01-14T12:00:00Z" }
   ]
 }
 ```
 
-Para guardá-lo em outro lugar, crie a variável de ambiente `CLAUDE_DECK_LIMITS` com o caminho completo e reinicie o Stream Deck.
+Para guardá-lo em outro lugar, crie a variável de ambiente `CLAUDE_DECK_LIMITS` com o caminho completo e reinicie o Stream Deck. Se usa o mod, ponha o mesmo caminho na opção `file` dele.

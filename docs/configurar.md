@@ -18,7 +18,7 @@ Funciona sem configurar caminho nenhum: o Claude Code guarda as sessões sempre 
 
 - **Tokens:** escolha no painel o que a tecla mostra.
 - **Sessões:** coloque de 3 a 5 teclas dessa ação lado a lado. Com menos de 3, o toque abre a sessão direto no app.
-- **Limites:** precisam da [tarefa agendada](limites-do-plano.md).
+- **Limites:** precisam do [mod ou da tarefa agendada](limites-do-plano.md).
 
 Para deixar tudo numa tela só, crie uma pasta no Stream Deck e coloque as teclas dentro. Há imagens animadas para as teclas de pasta em `icons\pastas`.
 

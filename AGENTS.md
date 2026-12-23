@@ -44,7 +44,7 @@ Se você não tem acesso ao PC da pessoa, como no ChatGPT pelo navegador, dê um
 Antes de entregar, rode os três. Precisa do Node 24 ou mais novo:
 
 ```powershell
-node --test
+node --test "test/*.test.js"
 ```
 
 ```powershell

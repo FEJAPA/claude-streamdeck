@@ -4,7 +4,7 @@
   "description": "Claude no Stream Deck: limites, tokens, sessões e agentes, mais alguns plugins extras.",
   "license": "MIT",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test \"test/*.test.js\"",
     "check": "node tools/sync.js --check && node tools/check-private.js"
   },
   "engines": { "node": ">=24" }

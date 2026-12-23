@@ -72,16 +72,15 @@ function clawdFace(now) {
 }
 
 function face({ kind, settings }, now, context) {
-  const age = limits ? limits.ageMs : 0;
   const left = !!settings.left;
   switch (kind) {
     case 'limit5h':
-      return faces.limitKey('5H', limits && limits.five, age, now, left);
+      return faces.limitKey('5H', limits && limits.five, now, left);
     case 'limitweek':
-      return faces.limitKey('SEMANA', limits && limits.week, age, now, left);
+      return faces.limitKey('SEMANA', limits && limits.week, now, left);
     case 'limitmodel': {
       const w = limits && limits.model;
-      return faces.limitKey(w ? w.name.toUpperCase() : 'MODELO', w, age, now, left);
+      return faces.limitKey(w ? w.name.toUpperCase() : 'MODELO', w, now, left);
     }
     case 'tokens':
       return faces.tokensKey(TOKEN_VIEWS.includes(settings.view) ? settings.view : TOKEN_VIEWS[0], summary, now, !!settings.detail);

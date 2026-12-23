@@ -1,0 +1,15 @@
+{
+  "name": "deck-limits",
+  "version": "0.1.0",
+  "description": "Keeps the plan limits in a file for the Claude Deck keys of a Stream Deck: on every change, and once a minute. Uses no tokens.",
+  "author": { "name": "Fejapa" },
+  "license": "MIT",
+  "userConfig": {
+    "file": {
+      "type": "string",
+      "title": "File",
+      "description": "Full path of the file to write. Empty: .claude-deck/limits.json in your user folder.",
+      "default": ""
+    }
+  }
+}

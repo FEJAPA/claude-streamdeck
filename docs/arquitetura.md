@@ -15,6 +15,8 @@ plugins/com.fejapa.<nome>.sdPlugin/
   bin/lib/           cópia de shared/
   ui/fields.js       gerado
   imgs/              gerado
+mods/deck-limits/    mod do Claude Code que grava os limites do plano
+.claude-plugin/      catálogo que permite instalar o mod
 tools/
   build-manifests.js gera manifest.json, fields.js e ícones, a partir de uma tabela
   sync.js            copia shared/ para os plugins
@@ -33,7 +35,7 @@ A base é copiada, e não importada de fora, porque cada `.sdPlugin` precisa fun
 | Sessões abertas, nome e estado | `~/.claude/sessions/<pid>.json` |
 | Tokens, modelo, contexto e compactações | `~/.claude/projects/<projeto>/<sessão>.jsonl` |
 | Agentes | `subagents/**/agent-*.jsonl` e o `.meta.json` ao lado |
-| Limites do plano | Resposta da consulta de uso no histórico, feita pela [tarefa agendada](limites-do-plano.md), ou `~/.claude-deck/limits.json` |
+| Limites do plano | `~/.claude-deck/limits.json`, gravado pelo [mod](limites-do-plano.md), ou a resposta da consulta de uso no histórico |
 
 As transcrições só crescem, então o plugin lê apenas o que foi acrescentado desde a última vez. As sessões são lidas a cada 2 segundos e os tokens a cada 10, e só enquanto há teclas na tela.
 

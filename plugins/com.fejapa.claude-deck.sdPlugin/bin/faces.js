@@ -54,9 +54,9 @@ function fmtClock(ts, now) {
   return d.toDateString() === new Date(now).toDateString() ? hm : `${WEEKDAYS[d.getDay()]} ${hm}`;
 }
 
-// w: { pct, resetsAt } or null; ageMs: age of the snapshot it came from.
+// w: { pct, resetsAt, ageMs } or null; ageMs: how long ago it was read.
 // left: show what remains and the clock time of the reset instead.
-function limitKey(label, w, ageMs, now, left = false) {
+function limitKey(label, w, now, left = false) {
   const head = text(30, snug(label, 24), C.muted, label, 700);
   if (!w) return svg(head + text(90, 52, C.muted, '--', 700) + text(126, 22, C.muted, 'sem dados'));
   if (w.resetsAt && w.resetsAt <= now) {
@@ -67,7 +67,7 @@ function limitKey(label, w, ageMs, now, left = false) {
   const h = Math.round((144 * w.pct) / 100);
   const fill = h ? rect(0, 144 - h, 144, h, color, 0.35) : '';
   const shown = Math.round(left ? 100 - w.pct : w.pct);
-  const big = text(90, 52, ageMs > STALE_MS ? C.muted : C.fg, `${shown}%`, 700);
+  const big = text(90, 52, w.ageMs > STALE_MS ? C.muted : C.fg, `${shown}%`, 700);
   let foot = '';
   if (left) foot = text(126, 19, C.muted, w.resetsAt ? `livre ${fmtClock(w.resetsAt, now)}` : 'livre');
   else if (w.resetsAt) foot = text(126, 22, C.muted, fmtDuration(w.resetsAt - now));

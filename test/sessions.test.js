@@ -133,7 +133,7 @@ test('the limits file', async (t) => {
   await t.test('the answer of the usage tool in a session needs no file', async () => {
     assert.equal(await asked('u0', -9e5, 99, { tool: 'mcp__other__get_usage' }), null);
     assert.equal(await asked('u1', -8e5, 20), 20);
-    assert.ok(Math.abs(usage.readLimits(file).ageMs - 8e5) < 6e4); // as old as the answer
+    assert.ok(Math.abs(usage.readLimits(file).five.ageMs - 8e5) < 6e4); // as old as the answer
     assert.equal(await asked('u2', -7e5, 0, { status: 'unavailable' }), 20);
     assert.equal(await asked('u3', -6e5, 0, { whole: false }), 20);
     assert.equal(await asked('u4', -5e5, 30), 30);
@@ -143,5 +143,12 @@ test('the limits file', async (t) => {
     assert.equal(load([['5-hour limit', 44]]).five.pct, 44);
     fs.utimesSync(file, new Date(now - 36e5), new Date(now - 36e5));
     assert.equal(usage.readLimits(file).five.pct, 30);
+  });
+  await t.test('each window has its own time', () => {
+    const windows = [{ label: 'Weekly · Fable', percentUsed: 54, at: at(-72e5) }, { label: '5-hour limit', percentUsed: 81, at: at(-1000) }];
+    fs.writeFileSync(file, JSON.stringify({ windows }));
+    const l = usage.readLimits(file);
+    assert.deepEqual([l.five.pct, l.model.pct], [81, 54]);
+    assert.ok(l.five.ageMs < 6e4 && l.model.ageMs > 71e5);
   });
 });

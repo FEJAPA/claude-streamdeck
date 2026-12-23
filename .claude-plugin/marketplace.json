@@ -1,0 +1,13 @@
+{
+  "name": "claude-streamdeck",
+  "owner": {
+    "name": "Fejapa"
+  },
+  "plugins": [
+    {
+      "name": "deck-limits",
+      "source": "./mods/deck-limits",
+      "description": "Keeps the plan limits up to date for the Claude Deck keys, with no tokens spent."
+    }
+  ]
+}

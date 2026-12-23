@@ -298,9 +298,10 @@ function summarize(now = Date.now(), officialEnd = 0) {
 }
 
 // Snapshot of the plan limits as the Claude app reports them:
-// { windows: [{ label, percentUsed, resetsAt }] }, bare or nested under "plan".
-// The file's mtime is when it was taken. A file caught half written keeps the
-// last good snapshot, which goes on ageing. A newer answer in a session wins.
+// { windows: [{ label, percentUsed, resetsAt, at }] }, bare or nested under "plan".
+// Each window was read at its own "at", or else at the file's mtime. A file
+// caught half written keeps the last good snapshot, which goes on ageing. Of the
+// file and the last answer in a session, the newest reading of each window wins.
 let lastSnapshot = null; // { root, mtimeMs }
 function readLimits(file, now = Date.now()) {
   try {
@@ -311,16 +312,20 @@ function readLimits(file, now = Date.now()) {
   } catch (e) {
     if (e.code === 'ENOENT') lastSnapshot = null;
   }
-  const newest = reported && !(lastSnapshot && lastSnapshot.mtimeMs > reported.mtimeMs) ? reported : lastSnapshot;
-  if (!newest) return null;
-  const { root, mtimeMs } = newest;
-  const out = { ageMs: now - mtimeMs, five: null, week: null, model: null };
+  const sources = [lastSnapshot, reported].filter(Boolean).map((s) => windowsOf(s, now));
+  if (!sources.length) return null;
+  const newest = (name) => sources.map((s) => s[name]).reduce((a, b) => (!a || (b && b.ageMs < a.ageMs) ? b : a));
+  return { five: newest('five'), week: newest('week'), model: newest('model') };
+}
+
+function windowsOf({ root, mtimeMs }, now) {
+  const out = { five: null, week: null, model: null };
   for (const w of root.windows) {
     const label = String((w && w.label) || '');
     const given = w ? w.percentUsed : null;
     const pct = Number(given);
     if (given === null || given === '' || !Number.isFinite(pct)) continue;
-    const item = { pct: Math.max(0, Math.min(100, pct)), resetsAt: Date.parse(w.resetsAt) || 0 };
+    const item = { pct: Math.max(0, Math.min(100, pct)), resetsAt: Date.parse(w.resetsAt) || 0, ageMs: now - (Date.parse(w.at) || mtimeMs) };
     if (/5.?h/i.test(label)) out.five = item;
     else if (!/week/i.test(label)) continue;
     else {
