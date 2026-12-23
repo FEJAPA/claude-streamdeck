@@ -13,7 +13,7 @@ const faces = require('./faces');
 const deck = createDeck(path.join(__dirname, '..'), 'com.fejapa.claude-deck.');
 const { keys, log, draw, drawKinds, hasKind } = deck;
 
-// Written by a scheduled task, see docs/limites-do-plano.md.
+// Another way to give the limits, see docs/limites-do-plano.md.
 const LIMITS_FILE = process.env.CLAUDE_DECK_LIMITS || path.join(os.homedir(), '.claude-deck', 'limits.json');
 const TOKEN_VIEWS = ['today', 'window', 'week', 'models'];
 const PHRASES = ['oi!', 'bora!', 'e aí?', 'foco!', 'café?'];
@@ -218,6 +218,7 @@ async function refresh() {
     limits = usage.readLimits(LIMITS_FILE);
     drawKinds('limit5h', 'limitweek', 'limitmodel'); // the first scan takes a while
     await usage.scan();
+    limits = usage.readLimits(LIMITS_FILE); // the scan may have found newer ones
     summary = usage.summarize(Date.now(), limits && limits.five ? limits.five.resetsAt : 0);
   } catch (e) {
     log(`refresh failed: ${e && e.stack ? e.stack : e}`);

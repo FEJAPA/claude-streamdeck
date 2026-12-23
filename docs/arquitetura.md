@@ -33,7 +33,7 @@ A base é copiada, e não importada de fora, porque cada `.sdPlugin` precisa fun
 | Sessões abertas, nome e estado | `~/.claude/sessions/<pid>.json` |
 | Tokens, modelo, contexto e compactações | `~/.claude/projects/<projeto>/<sessão>.jsonl` |
 | Agentes | `subagents/**/agent-*.jsonl` e o `.meta.json` ao lado |
-| Limites do plano | `~/.claude-deck/limits.json`, gravado pela [tarefa agendada](limites-do-plano.md) |
+| Limites do plano | Resposta da consulta de uso no histórico, feita pela [tarefa agendada](limites-do-plano.md), ou `~/.claude-deck/limits.json` |
 
 As transcrições só crescem, então o plugin lê apenas o que foi acrescentado desde a última vez. As sessões são lidas a cada 2 segundos e os tokens a cada 10, e só enquanto há teclas na tela.
 

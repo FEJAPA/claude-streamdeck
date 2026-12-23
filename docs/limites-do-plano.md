@@ -1,6 +1,6 @@
 # Mostrar os limites do plano
 
-As teclas de limite mostram os mesmos percentuais que o app do Claude. O plugin não acessa a sua conta: quem anota os números é o próprio Claude, numa tarefa agendada que grava um arquivo no seu PC. O plugin só lê esse arquivo.
+As teclas de limite mostram os mesmos percentuais que o app do Claude. O plugin não acessa a sua conta: quem consulta os números é o próprio Claude, numa tarefa agendada. A resposta fica no histórico da sessão, no seu PC, e o plugin lê de lá.
 
 Sem isso, as três teclas de limite mostram "sem dados". As outras funcionam normalmente.
 
@@ -13,29 +13,29 @@ Você precisa do app do Claude para computador, com a aba Code.
 
    ```text
    [claude-deck-limits]
-   Tarefa curta e mecânica: atualizar o arquivo de limites que o plugin Claude Deck lê. Não faça nada além dos passos abaixo e não use subagentes.
+   Tarefa curta: consultar os limites do plano. O plugin Claude Deck lê a resposta no histórico desta sessão. Não grave arquivos, não rode comandos e não use subagentes.
 
    1. Carregue a ferramenta de uso com ToolSearch, query exata: select:mcp__ccd_session_mgmt__get_usage
-   2. Chame mcp__ccd_session_mgmt__get_usage sem argumentos.
-   3. Se plan.status não for "ok", pare sem tocar em nenhum arquivo e responda em uma linha qual foi o status.
-   4. Se for "ok", grave o arquivo .claude-deck\limits.json dentro da pasta do meu usuário do Windows, em UTF-8, com exatamente este formato:
-      { "windows": [ { "label": "<label>", "percentUsed": <percentUsed>, "resetsAt": "<resetsAt>" } ] }
-      Inclua todas as entradas de plan.windows, na mesma ordem e com os valores iguais aos recebidos. Se o arquivo já existir, leia antes de sobrescrever.
-   5. Responda em uma linha com os percentuais gravados. Não edite nenhum outro arquivo.
+   2. Chame mcp__ccd_session_mgmt__get_usage uma vez, sem argumentos.
+   3. Responda em uma linha com os percentuais. Se plan.status não for "ok", diga qual foi o status.
    ```
 
-3. Rode a tarefa uma vez pelo app e aprove a gravação do arquivo quando ele pedir.
+3. Rode a tarefa uma vez pelo app. Ela só faz uma consulta e não grava nada, então não deve pedir permissão. Se pedir, escolha a opção de permitir sempre.
 4. Em até 10 segundos as teclas mostram os números.
 
-A tarefa só roda com o app aberto e gasta um pouco do seu limite a cada vez. Um intervalo maior economiza, mas depois de 100 minutos sem atualizar o número fica cinza.
+Qualquer sessão que consulte o uso do plano também atualiza as teclas. A tarefa só roda com o app aberto e gasta um pouco do seu limite a cada vez. Um intervalo maior economiza, mas depois de 100 minutos sem atualizar o número fica cinza.
 
-## Conferir
+## Como os números viram teclas
 
-```powershell
-Get-Content "$env:USERPROFILE\.claude-deck\limits.json"
-```
+- O nome do limite decide a tecla: `5-hour` vai para a de 5 horas e `Weekly` para a semanal. Se houver um nome de modelo, vai para a tecla por modelo.
+- Se o seu plano não tiver limite separado por modelo, essa tecla mostra "sem dados". É normal.
+- Depois da hora de renovar, a tecla mostra "resetou" até a próxima consulta.
 
-O arquivo deve ter este formato. Os valores aqui são um exemplo:
+Se as três teclas mostrarem "sem dados", abra a última execução da tarefa no app e veja se ela respondeu com os percentuais.
+
+## Usar outro programa
+
+Se preferir outra fonte, grave o arquivo `%USERPROFILE%\.claude-deck\limits.json`. Entre o arquivo e o histórico, vale o mais novo. Os valores aqui são um exemplo:
 
 ```json
 {
@@ -46,8 +46,4 @@ O arquivo deve ter este formato. Os valores aqui são um exemplo:
 }
 ```
 
-- O texto de `label` decide a tecla: `5-hour` vai para a de 5 horas e `Weekly` para a semanal. Se houver um nome de modelo, vai para a tecla por modelo.
-- Se o seu plano não tiver limite separado por modelo, essa tecla mostra "sem dados". É normal.
-- Depois da hora de `resetsAt`, a tecla mostra "resetou" até a próxima gravação.
-
-Qualquer programa pode gravar esse arquivo. Para guardá-lo em outro lugar, crie a variável de ambiente `CLAUDE_DECK_LIMITS` com o caminho completo e reinicie o Stream Deck.
+Para guardá-lo em outro lugar, crie a variável de ambiente `CLAUDE_DECK_LIMITS` com o caminho completo e reinicie o Stream Deck.

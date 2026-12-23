@@ -121,4 +121,27 @@ test('the limits file', async (t) => {
     fs.rmSync(file);
     assert.equal(usage.readLimits(file), null);
   });
+  const task = path.join(project, 's5.jsonl');
+  const asked = async (id, ms, pct, { status = 'ok', tool = 'mcp__ccd_session_mgmt__get_usage', whole = true } = {}) => {
+    const text = JSON.stringify({ plan: { status, windows: [{ label: '5-hour limit', percentUsed: pct, resetsAt: at(36e5) }] } });
+    const result = { type: 'tool_result', tool_use_id: id, content: [{ type: 'text', text: whole ? text : text.slice(0, 40) }] };
+    add(task, reply(ms, [use(id, tool)]), { type: 'user', timestamp: at(ms), message: { role: 'user', content: [result] } });
+    await usage.scan();
+    const l = usage.readLimits(file);
+    return l && l.five.pct;
+  };
+  await t.test('the answer of the usage tool in a session needs no file', async () => {
+    assert.equal(await asked('u0', -9e5, 99, { tool: 'mcp__other__get_usage' }), null);
+    assert.equal(await asked('u1', -8e5, 20), 20);
+    assert.ok(Math.abs(usage.readLimits(file).ageMs - 8e5) < 6e4); // as old as the answer
+    assert.equal(await asked('u2', -7e5, 0, { status: 'unavailable' }), 20);
+    assert.equal(await asked('u3', -6e5, 0, { whole: false }), 20);
+    assert.equal(await asked('u4', -5e5, 30), 30);
+    assert.equal(await asked('u5', -8.5e5, 10), 30); // an older one, as in a resumed copy
+  });
+  await t.test('of the file and the answer, the newest wins', () => {
+    assert.equal(load([['5-hour limit', 44]]).five.pct, 44);
+    fs.utimesSync(file, new Date(now - 36e5), new Date(now - 36e5));
+    assert.equal(usage.readLimits(file).five.pct, 30);
+  });
 });

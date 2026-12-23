@@ -1,6 +1,7 @@
 'use strict';
 // Token usage from Claude Code transcripts (~/.claude/projects/**/*.jsonl) and
-// plan limits from a snapshot file. Reads only; nothing leaves this machine.
+// plan limits from the answers to Claude's own usage tool in them, or from a
+// snapshot file. Reads only; nothing leaves this machine.
 const fs = require('node:fs');
 const fsp = fs.promises;
 const os = require('node:os');
@@ -20,6 +21,7 @@ let activeSessions = 0;
 const infos = new Map(); // transcript path -> what the session views show of it
 const muted = new Set(); // transcripts of the task that updates the limits, which never alert
 const TASK_MARK = '[claude-deck-limits]'; // in that task's prompt, see docs/limites-do-plano.md
+const USAGE_TOOL = 'mcp__ccd_session_mgmt__get_usage';
 const INTERRUPTED = '[Request interrupted by user';
 let scanning = null;
 
@@ -71,6 +73,20 @@ const parse = (line) => {
   }
 };
 
+// The plan limits in the answer to a call of the usage tool. The newest answer
+// in any session wins, so the task that asks for them has no file to write.
+let reported = null; // { root, mtimeMs }
+function keepReported(o, id) {
+  const at = Date.parse(o && o.timestamp);
+  if (!(at > (reported ? reported.mtimeMs : 0))) return;
+  const content = o.message && o.message.content;
+  const result = Array.isArray(content) ? content.find((b) => b && b.type === 'tool_result' && b.tool_use_id === id) : null;
+  if (!result || result.is_error) return;
+  const text = Array.isArray(result.content) ? result.content.map((b) => (b && b.text) || '').join('') : String(result.content || '');
+  const plan = (parse(text) || {}).plan;
+  if (plan && plan.status === 'ok' && Array.isArray(plan.windows)) reported = { root: plan, mtimeMs: at };
+}
+
 // Compactions and tool calls that have no result yet.
 function follow(line, i) {
   if (line.indexOf('"tool_result"') >= 0) {
@@ -78,6 +94,7 @@ function follow(line, i) {
       if (line.indexOf(id) < 0) continue;
       i.pending.delete(id);
       if (p.name === 'StructuredOutput') i.ended = true; // how a workflow agent answers
+      if (p.name === USAGE_TOOL) keepReported(parse(line), id);
     }
   } else if (line.indexOf('"type":"user"') >= 0 && line.indexOf('"isMeta":true') >= 0) {
     i.ended = false; // a message from another agent puts it back to work
@@ -283,7 +300,7 @@ function summarize(now = Date.now(), officialEnd = 0) {
 // Snapshot of the plan limits as the Claude app reports them:
 // { windows: [{ label, percentUsed, resetsAt }] }, bare or nested under "plan".
 // The file's mtime is when it was taken. A file caught half written keeps the
-// last good snapshot, which goes on ageing.
+// last good snapshot, which goes on ageing. A newer answer in a session wins.
 let lastSnapshot = null; // { root, mtimeMs }
 function readLimits(file, now = Date.now()) {
   try {
@@ -294,8 +311,9 @@ function readLimits(file, now = Date.now()) {
   } catch (e) {
     if (e.code === 'ENOENT') lastSnapshot = null;
   }
-  if (!lastSnapshot) return null;
-  const { root, mtimeMs } = lastSnapshot;
+  const newest = reported && !(lastSnapshot && lastSnapshot.mtimeMs > reported.mtimeMs) ? reported : lastSnapshot;
+  if (!newest) return null;
+  const { root, mtimeMs } = newest;
   const out = { ageMs: now - mtimeMs, five: null, week: null, model: null };
   for (const w of root.windows) {
     const label = String((w && w.label) || '');
