@@ -1,0 +1,43 @@
+{
+  "Name": "Jogo da memória",
+  "Version": "1.0.0.0",
+  "Author": "Fejapa",
+  "Description": "Ache os pares nas teclas.",
+  "UUID": "com.fejapa.memory-game",
+  "Icon": "imgs/plugin",
+  "Category": "Jogo da memória",
+  "CategoryIcon": "imgs/action",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "8.0"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "disabled"
+  },
+  "Actions": [
+    {
+      "Name": "Carta",
+      "UUID": "com.fejapa.memory-game.card",
+      "Icon": "imgs/action",
+      "Tooltip": "Use de 4 a 12 teclas.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "Name": "Atalhos",
+  "Version": "1.0.0.0",
+  "Author": "Fejapa",
+  "Description": "Abre programas, jogos e projetos, e liga um modo jogo.",
+  "UUID": "com.fejapa.launcher",
+  "Icon": "imgs/plugin",
+  "Category": "Atalhos",
+  "CategoryIcon": "imgs/action",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "8.0"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "disabled"
+  },
+  "Actions": [
+    {
+      "Name": "Abrir programa",
+      "UUID": "com.fejapa.launcher.launch",
+      "Icon": "imgs/action",
+      "Tooltip": "Abre um programa, um jogo ou um link.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    },
+    {
+      "Name": "Projeto",
+      "UUID": "com.fejapa.launcher.project",
+      "Icon": "imgs/action",
+      "Tooltip": "Abre a pasta no editor e mostra as mudanças sem commit.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    },
+    {
+      "Name": "Modo jogo",
+      "UUID": "com.fejapa.launcher.gamemode",
+      "Icon": "imgs/action",
+      "Tooltip": "Pausa o Wallpaper Engine e abre o Discord. Pressione de novo para voltar.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    }
+  ]
+}

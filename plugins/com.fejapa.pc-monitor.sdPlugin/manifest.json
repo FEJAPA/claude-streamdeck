@@ -1,0 +1,43 @@
+{
+  "Name": "Monitor do PC",
+  "Version": "1.0.0.0",
+  "Author": "Fejapa",
+  "Description": "GPU, VRAM, CPU e RAM ao vivo.",
+  "UUID": "com.fejapa.pc-monitor",
+  "Icon": "imgs/plugin",
+  "Category": "Monitor do PC",
+  "CategoryIcon": "imgs/action",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "8.0"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "disabled"
+  },
+  "Actions": [
+    {
+      "Name": "Sensor",
+      "UUID": "com.fejapa.pc-monitor.sensor",
+      "Icon": "imgs/action",
+      "Tooltip": "Pressione para trocar entre o número e o gráfico.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "Name": "Discord",
+  "Version": "1.0.0.0",
+  "Author": "Fejapa",
+  "Description": "Liga e desliga o microfone e o som do Discord.",
+  "UUID": "com.fejapa.discord-keys",
+  "Icon": "imgs/plugin",
+  "Category": "Discord",
+  "CategoryIcon": "imgs/action",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "8.0"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "disabled"
+  },
+  "Actions": [
+    {
+      "Name": "Microfone ou som",
+      "UUID": "com.fejapa.discord-keys.toggle",
+      "Icon": "imgs/action",
+      "Tooltip": "Pressione para trocar. Segure para corrigir só o desenho.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "Name": "Claude Deck",
+  "Version": "1.0.0.0",
+  "Author": "Fejapa",
+  "Description": "Limites do plano, tokens, sessões e agentes do Claude Code nas teclas.",
+  "UUID": "com.fejapa.claude-deck",
+  "Icon": "imgs/plugin",
+  "Category": "Claude Deck",
+  "CategoryIcon": "imgs/action",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "8.0"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "disabled"
+  },
+  "Actions": [
+    {
+      "Name": "Clawd",
+      "UUID": "com.fejapa.claude-deck.clawd",
+      "Icon": "imgs/action",
+      "Tooltip": "Anda enquanto há sessão trabalhando. Pressione para brincar.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    },
+    {
+      "Name": "Limite de 5 horas",
+      "UUID": "com.fejapa.claude-deck.limit5h",
+      "Icon": "imgs/action",
+      "Tooltip": "Uso do limite de 5 horas. Pressione para ver quanto resta.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    },
+    {
+      "Name": "Limite semanal",
+      "UUID": "com.fejapa.claude-deck.limitweek",
+      "Icon": "imgs/action",
+      "Tooltip": "Uso do limite semanal. Pressione para ver quanto resta.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    },
+    {
+      "Name": "Limite semanal por modelo",
+      "UUID": "com.fejapa.claude-deck.limitmodel",
+      "Icon": "imgs/action",
+      "Tooltip": "Uso do modelo que o plano limita à parte. Pressione para ver quanto resta.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    },
+    {
+      "Name": "Tokens",
+      "UUID": "com.fejapa.claude-deck.tokens",
+      "Icon": "imgs/action",
+      "Tooltip": "Tokens das sessões deste PC. Pressione para ver o detalhe.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    },
+    {
+      "Name": "Aviso do Claude",
+      "UUID": "com.fejapa.claude-deck.alert",
+      "Icon": "imgs/action",
+      "Tooltip": "Pensando, pronto ou esperando você. Pressione para abrir a sessão certa.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    },
+    {
+      "Name": "Sessões",
+      "UUID": "com.fejapa.claude-deck.session",
+      "Icon": "imgs/action",
+      "Tooltip": "Use de 3 a 5 lado a lado. Pressione uma para ver o contexto e os agentes; segure para abrir no app.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    },
+    {
+      "Name": "Agentes",
+      "UUID": "com.fejapa.claude-deck.crew",
+      "Icon": "imgs/action",
+      "Tooltip": "Quantos agentes estão rodando. Pressione para listá-los nas teclas de sessões.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    }
+  ]
+}

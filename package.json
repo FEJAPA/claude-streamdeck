@@ -1,0 +1,11 @@
+{
+  "name": "claude-streamdeck",
+  "private": true,
+  "description": "Claude no Stream Deck: limites, tokens, sessões e agentes, mais alguns plugins extras.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "check": "node tools/sync.js --check && node tools/check-private.js"
+  },
+  "engines": { "node": ">=24" }
+}

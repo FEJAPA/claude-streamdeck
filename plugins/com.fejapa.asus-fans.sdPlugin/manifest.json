@@ -1,0 +1,43 @@
+{
+  "Name": "Ventoinhas ASUS",
+  "Version": "1.0.0.0",
+  "Author": "Fejapa",
+  "Description": "Troca o modo do Fan Xpert no Armoury Crate.",
+  "UUID": "com.fejapa.asus-fans",
+  "Icon": "imgs/plugin",
+  "Category": "Ventoinhas ASUS",
+  "CategoryIcon": "imgs/action",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "8.0"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "disabled"
+  },
+  "Actions": [
+    {
+      "Name": "Modo das ventoinhas",
+      "UUID": "com.fejapa.asus-fans.mode",
+      "Icon": "imgs/action",
+      "Tooltip": "Abre o Armoury Crate, escolhe o modo e volta para onde você estava.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    }
+  ]
+}
