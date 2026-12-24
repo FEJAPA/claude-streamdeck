@@ -17,8 +17,13 @@ Também dá para usar variáveis do Windows, como `%LOCALAPPDATA%\Programs\...`.
 Funciona sem configurar caminho nenhum: o Claude Code guarda as sessões sempre em `%USERPROFILE%\.claude`.
 
 - **Tokens:** escolha no painel o que a tecla mostra.
-- **Sessões:** coloque de 3 a 5 teclas dessa ação lado a lado. Com menos de 3, o toque abre a sessão direto no app.
+- **Sessões:** coloque de 3 a 5 teclas dessa ação lado a lado. A partir de 4, o toque também mostra o contexto da sessão. Com menos de 3, ele abre a sessão direto no app.
 - **Limites:** precisam do [mod ou da tarefa agendada](limites-do-plano.md).
+- **Análise de uso:** coloque uma tecla para cada número que quiser ver e escolha no painel. O período é o mesmo em todas. Os projetos levam o nome da pasta em que você abriu o Claude. Para trocar um nome, ou para uma pasta que só guarda projetos não contar como um, crie `data\projects.json` na pasta do plugin:
+
+  ```json
+  { "skip": ["trabalhos"], "names": { "app-novo-v2": "App" } }
+  ```
 
 Para deixar tudo numa tela só, crie uma pasta no Stream Deck e coloque as teclas dentro. Há imagens animadas para as teclas de pasta em `icons\pastas`.
 
@@ -28,15 +33,45 @@ Se o toque não abrir o app do Claude, confira se ele está instalado. O comando
 Get-StartApps Claude
 ```
 
+## GitHub e GitLab
+
+As teclas usam o login dos programas oficiais de linha de comando. Instale só o que você usa, faça o login uma vez e siga as perguntas na tela. Depois de instalar, feche e abra o Stream Deck, para ele achar o programa.
+
+**GitHub:**
+
+```powershell
+winget install GitHub.cli
+```
+
+```powershell
+gh auth login
+```
+
+**GitLab:**
+
+```powershell
+winget install GLab.GLab
+```
+
+```powershell
+glab auth login
+```
+
+Se o GitLab for o da sua empresa ou faculdade, escolha o servidor próprio no login e coloque o mesmo endereço em **Servidor**, no painel da tecla. Endereço com porta, como `git.exemplo.com:8443`, não funciona: o programa do GitLab não aceita.
+
+Se você usa um token na variável `GITLAB_TOKEN` em vez do login, ele só é enviado ao servidor dele: o de `GITLAB_HOST` ou, sem essa variável, o servidor padrão do `glab`.
+
 ## Monitor do PC
 
-Escolha no painel entre GPU, VRAM, CPU e RAM. Para saber se GPU e VRAM vão funcionar, rode:
+Escolha no painel entre GPU, VRAM, CPU, RAM ou as três principais (GPU, CPU e RAM) numa tecla. Para saber se GPU e VRAM vão funcionar, rode:
 
 ```powershell
 nvidia-smi
 ```
 
 Se aparecer uma tabela com a sua placa, está tudo certo. Se o comando não existir, sua placa não é NVIDIA ou falta o driver.
+
+O Windows só mostra a temperatura da CPU a programas com permissão de administrador. Por isso a tecla usa a leitura do [MSI Afterburner](https://www.msi.com/Landing/afterburner), que é opcional: com ele aberto, mesmo em segundo plano, a temperatura aparece.
 
 ## Atalhos
 
@@ -76,7 +111,19 @@ Os jogos da Steam que você tem já deixam a arte no PC, em `<pasta da Steam>\ap
 - **Pasta do projeto:** a pasta que você abre no editor.
 - **Editor:** vazio usa o VS Code. Para outro editor, coloque o caminho do `.exe` dele.
 
-Se a pasta for um repositório Git, a tecla mostra quantos arquivos mudaram desde o último commit.
+Se a pasta for um repositório Git, ou tiver um só dentro dela, a tecla mostra o que ainda está só no seu PC:
+
+| Na tecla | Significa |
+| --- | --- |
+| sem commit | Arquivos que mudaram desde o último commit |
+| sem push | Commits que o servidor ainda não tinha na última vez que o Git falou com ele |
+| sem remoto | O repositório não está ligado a nenhum servidor |
+| em dia | Não falta nada |
+| abrir | A pasta não é um repositório Git, ou tem mais de um dentro |
+| sem pasta | A pasta não existe mais nesse lugar |
+| git não leu | O Git não está instalado ou não respondeu |
+
+Os branches `worktree-*`, rascunhos dos agentes do Claude Code, só contam se for o que está aberto na pasta.
 
 ### Modo jogo
 
@@ -96,6 +143,44 @@ A tecla aperta um atalho que quase nenhum teclado tem, então ele não atrapalha
 6. Se o desenho ficar trocado, segure a tecla por um segundo: isso corrige só o desenho.
 
 Se F13 ou F14 já tiverem outro uso no seu PC, escolha outro atalho no painel.
+
+## Saída de som
+
+Funciona sem preencher nada: cada toque passa para a próxima saída ligada. Para alternar só entre duas:
+
+1. Toque na tecla até aparecer a primeira saída, e copie o nome para **Primeira saída**.
+2. Faça o mesmo com a outra, em **Segunda saída**.
+3. Se quiser, dê um nome curto para cada uma, como `CAIXA` e `FONE`.
+
+Os nomes completos também estão em **Configurações do Windows > Sistema > Som > Saída**.
+
+## Steam
+
+As teclas precisam de uma chave gratuita, que é só sua:
+
+1. Entre em [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) com a sua conta. Em domínio, escreva `localhost`.
+2. Coloque uma tecla da Steam no Stream Deck e pressione-a. Abre uma janela.
+3. Cole a chave na janela com o botão direito do mouse e aperte Enter. Na tela só aparecem asteriscos.
+
+Nunca mande essa chave para ninguém. Ela fica em `data\steam.key`, na pasta do plugin, criptografada pelo Windows para o seu usuário, e só é enviada para a própria Steam. Para trocar ou apagar, revogue a chave na mesma página da Steam e apague esse arquivo.
+
+**A tecla de amigos diz que a lista é privada?** Na Steam, abra **Editar perfil > Privacidade** e deixe **Lista de amigos** como pública. É a única forma de a chave ler a lista. Se preferir manter privada, use só a tecla de horas.
+
+## F1 25
+
+1. No jogo, abra as **configurações de telemetria**.
+2. Ligue a **telemetria UDP** e deixe a porta em `20777`. O endereço é `127.0.0.1`, e o formato, `2025`.
+3. Coloque uma tecla para cada dado e escolha no painel.
+
+Os dados aparecem quando você está na pista. Se a tecla avisar que a porta está em uso, outro programa de telemetria está aberto: feche-o.
+
+## Clipe da NVIDIA
+
+1. Instale o app da NVIDIA e ligue a sobreposição do jogo.
+2. Na sobreposição, ligue o **Replay instantâneo** e escolha quantos minutos ele guarda.
+3. Coloque a tecla. Um toque durante o jogo salva o clipe na pasta que o app já usa; segurar liga ou desliga o replay.
+
+A tecla aperta os mesmos atalhos definidos no app da NVIDIA. Se você mudar um atalho por lá, ela acompanha.
 
 ## Ventoinhas ASUS
 

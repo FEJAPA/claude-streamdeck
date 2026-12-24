@@ -1,0 +1,43 @@
+{
+  "Name": "Saída de som",
+  "Version": "1.1.0.0",
+  "Author": "Fejapa",
+  "Description": "Troca por onde o som do Windows sai.",
+  "UUID": "com.fejapa.sound-output",
+  "Icon": "imgs/plugin",
+  "Category": "Saída de som",
+  "CategoryIcon": "imgs/action",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "8.0"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "disabled"
+  },
+  "Actions": [
+    {
+      "Name": "Saída de som",
+      "UUID": "com.fejapa.sound-output.output",
+      "Icon": "imgs/action",
+      "Tooltip": "Mostra a saída em uso. Pressione para trocar.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    }
+  ]
+}

@@ -155,13 +155,9 @@ function ingest(line, cutoff, file) {
   });
 }
 
-// Transcripts are append-only, so only the bytes after the last parsed
-// newline are read.
-async function readNew(file, cutoff) {
+// Gives every whole line after pos to onLine and returns where the last ended.
+async function readLines(file, pos, onLine) {
   const { size } = await fsp.stat(file);
-  let pos = consumed.get(file) || 0;
-  if (size < pos) pos = 0; // file was rewritten
-  if (size === pos) return;
   const fh = await fsp.open(file, 'r');
   try {
     let carry = Buffer.alloc(0);
@@ -175,15 +171,25 @@ async function readNew(file, cutoff) {
       let start = 0;
       let nl;
       while ((nl = buf.indexOf(NEWLINE, start)) >= 0) {
-        ingest(buf.subarray(start, nl), cutoff, file);
+        onLine(buf.subarray(start, nl));
         start = nl + 1;
       }
       carry = buf.subarray(start);
     }
-    consumed.set(file, pos - carry.length);
+    return pos - carry.length;
   } finally {
     await fh.close();
   }
+}
+
+// Transcripts are append-only, so only the bytes after the last parsed
+// newline are read.
+async function readNew(file, cutoff) {
+  const { size } = await fsp.stat(file);
+  let pos = consumed.get(file) || 0;
+  if (size < pos) pos = 0; // file was rewritten
+  if (size === pos) return;
+  consumed.set(file, await readLines(file, pos, (line) => ingest(line, cutoff, file)));
 }
 
 // Reads what is new in one transcript. One read of a file at a time: the
@@ -340,4 +346,4 @@ function windowsOf({ root, mtimeMs }, now) {
 
 const isMuted = (file) => muted.has(file);
 
-module.exports = { PROJECTS_DIR, scan, track, info, isMuted, summarize, readLimits, modelName };
+module.exports = { PROJECTS_DIR, TASK_MARK, walk, parse, isTaskPrompt, readLines, scan, track, info, isMuted, summarize, readLimits, modelName };

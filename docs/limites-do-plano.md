@@ -16,7 +16,7 @@ O `deck-limits` é uma extensão pequena do Claude Code, testada na versão 2.1.
 1. Abra o Claude Code num terminal e digite:
 
    ```text
-   /plugin install deck-limits --marketplace FEJAPA/claude-streamdeck
+   /plugin install deck-limits --marketplace FEJAPA/streamdeck-plugins
    ```
 
 2. Confirme e escolha o escopo de usuário, para valer em todas as sessões.

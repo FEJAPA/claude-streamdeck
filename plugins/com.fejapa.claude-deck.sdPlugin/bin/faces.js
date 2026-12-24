@@ -1,13 +1,14 @@
 'use strict';
 // What the Claude keys look like.
-const { C, svg, text, rect, fit, snug } = require('./lib/draw');
+const { C, FONT, esc, svg, text, rect, fit, snug } = require('./lib/draw');
 const SPRITES = require('./sprites.json');
 
 const STALE_MS = 100 * 60e3; // a snapshot older than this is drawn greyed out
 
 // The keys of the Claude screen come in groups, told apart by a frame: plan
-// limits, tokens, and what is going on now (which also has a tinted back).
-const GROUPS = { limit5h: C.blue, limitweek: C.blue, limitmodel: C.blue, tokens: C.orange, clawd: C.purple, session: C.purple, crew: C.purple };
+// limits, tokens and use over time, and what is going on now (which also has a
+// tinted back).
+const GROUPS = { limit5h: C.blue, limitweek: C.blue, limitmodel: C.blue, tokens: C.orange, stats: C.orange, clawd: C.purple, session: C.purple, crew: C.purple };
 function framed(face, kind) {
   const color = GROUPS[kind];
   if (!color) return face;
@@ -18,7 +19,8 @@ function framed(face, kind) {
     + `<rect x="3" y="3" width="138" height="138" rx="16" fill="none" stroke="${color}" stroke-width="5"/></svg>`;
 }
 
-const levelColor = (pct) => (pct >= 85 ? C.red : pct >= 60 ? C.amber : C.green);
+// Of the number as it is shown, without decimals.
+const levelColor = (pct) => (Math.round(pct) >= 85 ? C.red : Math.round(pct) >= 60 ? C.amber : C.green);
 
 function fmtTokens(n) {
   const units = [
@@ -252,4 +254,65 @@ function navKey(kind, label) {
 
 const emptyKey = (str = '') => svg(wrap(str, 11).map((l, i) => text(70 + i * 24, 20, C.muted, l)).join(''));
 
-module.exports = { framed, limitKey, tokensKey, clawdKey, alertKey, wrap, sessionKey, contextKey, agentKey, crewKey, navKey, emptyKey, fmtTokens, fmtDuration, STALE_MS };
+// ---- How Claude was used ----
+
+const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const STATS = {
+  projects: (p, r, page) => listFace('PROJETOS', p.projects, page),
+  tools: (p, r, page) => listFace('FERRAMENTAS', p.tools, page),
+  lines: (p) => text(30, 20, C.muted, 'LINHAS', 700) + text(80, snug(`+${fmtTokens(p.added)}`, 38), C.green, `+${fmtTokens(p.added)}`, 700) + text(120, snug(`−${fmtTokens(p.removed)}`, 30), C.red, `−${fmtTokens(p.removed)}`, 700),
+  time: (p) => numberFace('COM O CLAUDE', p.ms < 10 * 3600e3 ? fmtDuration(p.ms) : `${Math.round(p.ms / 3600e3)}h`, p.days ? `${fmtDuration(p.ms / p.days)} por dia` : ''),
+  hours: (p) => barsFace(p.hours, 'PICO', (i) => `${i}h`, [[0, '0h'], [6, '6h'], [12, '12h'], [18, '18h']]),
+  week: (p) => barsFace([1, 2, 3, 4, 5, 6, 0].map((d) => p.week[d]), 'MAIS USO', (i) => WEEKDAYS[(i + 1) % 7], [...'STQQSSD'].map((l, i) => [i, l])),
+  change: (p, r) => (r.change === null ? numberFace('SEMANA', '--', 'sem a anterior') : numberFace('SEMANA', `${['−', '', '+'][Math.sign(Math.round(r.change)) + 1]}${fmtTokens(Math.abs(Math.round(r.change)))}%`, 'contra a anterior')),
+  record: (p, r) => (r.record ? numberFace('RECORDE', fmtTokens(r.record.tokens), `${WEEKDAYS[new Date(r.record.day).getDay()]} ${dayMonth(r.record.day)}`) : numberFace('RECORDE', '--', '')),
+};
+const STATS_VIEWS = ['period', ...Object.keys(STATS)];
+const dayMonth = (t) => `${new Date(t).getDate()} ${MONTHS[new Date(t).getMonth()]}`;
+const numberFace = (name, big, foot) => text(30, snug(name, 20), C.muted, name, 700) + text(88, snug(big, 46), C.fg, big, 700) + text(126, snug(foot, 18), C.muted, foot);
+
+// Three to a page, each with its share as a bar.
+function listFace(name, list, page) {
+  const pages = Math.max(1, Math.ceil(list.length / 3));
+  const at = page % pages;
+  const head = `${name}${pages > 1 ? ` ${at + 1}/${pages}` : ''}`;
+  const rows = list.slice(at * 3, at * 3 + 3).map((it, i) => {
+    const value = `${it.share < 1 ? '<1' : Math.round(it.share)}%`;
+    const y = 54 + i * 36;
+    const room = 124 - 10.5 * value.length; // beside the number
+    const sizeOf = (str) => Math.min(17, Math.floor((snug(str, 99) * room) / 136));
+    let letters = 12;
+    while (letters > 4 && sizeOf(cutTo(it.name, letters)) < 11) letters -= 1; // a short name reads better than a tiny one
+    const label = cutTo(it.name, letters);
+    const fits = sizeOf(label);
+    return `<text x="8" y="${y}" ${FONT} font-size="${fits}" font-weight="700" fill="${C.fg}">${esc(label)}</text><text x="136" y="${y}" text-anchor="end" ${FONT} font-size="17" font-weight="700" fill="${C.orange}">${esc(value)}</text>`
+      + rect(8, y + 7, 128, 6, C.fg, 0.12) + rect(8, y + 7, Math.max(2, Math.round(1.28 * it.share)), 6, C.orange);
+  }).join('');
+  return text(27, snug(head, 17), C.muted, head, 700) + (rows || text(90, 20, C.muted, 'sem uso'));
+}
+
+// Columns, the tallest one lit and named on top. marks: [column, label] below.
+function barsFace(list, name, labelOf, marks) {
+  const max = Math.max(...list);
+  if (!max) return numberFace(name, '--', 'sem uso');
+  const peak = list.indexOf(max);
+  const step = 132 / list.length;
+  const bars = list.map((n, i) => {
+    const h = Math.max(2, Math.round((66 * n) / max));
+    return rect((6 + i * step).toFixed(1), 116 - h, (step - (list.length > 12 ? 1.2 : 4)).toFixed(1), h, i === peak ? C.orange : C.muted, i === peak ? 1 : 0.6);
+  }).join('');
+  const head = `${name} ${labelOf(peak).toUpperCase()}`;
+  return text(32, snug(head, 22), C.fg, head, 700) + bars + marks.map(([i, l]) => text(135, 14, C.muted, l, 700, (6 + (i + 0.5) * step).toFixed(1))).join('');
+}
+
+// r: the report of stats.js, or null while it reads for the first time.
+// period: 7, 30 or 0 (everything); page: which of a list's pages; stale: no new
+// reading for a while, drawn faded.
+function statsKey(view, r, period, { page = 0, progress = 0, failed = false, stale = false } = {}) {
+  const body = view === 'period' ? rect(0, 0, 144, 144, C.orange, 0.15) + numberFace('PERÍODO', period ? `${period} dias` : 'tudo', stale ? 'parou de ler' : r ? `desde ${dayMonth(r.periods[period].from)}` : '')
+    : r ? STATS[view](r.periods[period], r, page)
+      : text(68, 24, C.muted, failed ? 'não deu' : 'lendo', 700) + text(104, failed ? 20 : 32, C.fg, failed ? 'para ler' : `${progress}%`, 700);
+  return svg(stale ? `<g opacity="0.5">${body}</g>` : body);
+}
+
+module.exports = { STATS_VIEWS, statsKey, framed, limitKey, tokensKey, clawdKey, alertKey, wrap, sessionKey, contextKey, agentKey, crewKey, navKey, emptyKey, fmtTokens, fmtDuration, STALE_MS };

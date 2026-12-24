@@ -1,6 +1,6 @@
 {
   "Name": "Claude Deck",
-  "Version": "1.0.0.0",
+  "Version": "1.1.0.0",
   "Author": "Fejapa",
   "Description": "Limites do plano, tokens, sessões e agentes do Claude Code nas teclas.",
   "UUID": "com.fejapa.claude-deck",
@@ -118,7 +118,7 @@
       "Name": "Sessões",
       "UUID": "com.fejapa.claude-deck.session",
       "Icon": "imgs/action",
-      "Tooltip": "Use de 3 a 5 lado a lado. Pressione uma para ver o contexto e os agentes; segure para abrir no app.",
+      "Tooltip": "Use de 3 a 5 lado a lado. Pressione uma para ver os agentes e, com 4 ou mais, o contexto; segure para abrir no app.",
       "Controllers": [
         "Keypad"
       ],
@@ -134,6 +134,21 @@
       "UUID": "com.fejapa.claude-deck.crew",
       "Icon": "imgs/action",
       "Tooltip": "Quantos agentes estão rodando. Pressione para listá-los nas teclas de sessões.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    },
+    {
+      "Name": "Análise de uso",
+      "UUID": "com.fejapa.claude-deck.stats",
+      "Icon": "imgs/action",
+      "Tooltip": "Como você usa o Claude. Pressione para trocar o período; nas listas, para ver mais.",
       "Controllers": [
         "Keypad"
       ],

@@ -1,6 +1,6 @@
 {
   "Name": "Monitor do PC",
-  "Version": "1.0.0.0",
+  "Version": "1.1.0.0",
   "Author": "Fejapa",
   "Description": "GPU, VRAM, CPU e RAM ao vivo.",
   "UUID": "com.fejapa.pc-monitor",

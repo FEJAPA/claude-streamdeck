@@ -1,0 +1,43 @@
+{
+  "Name": "Clipe da NVIDIA",
+  "Version": "1.1.0.0",
+  "Author": "Fejapa",
+  "Description": "Salva os últimos minutos do jogo.",
+  "UUID": "com.fejapa.nvidia-clip",
+  "Icon": "imgs/plugin",
+  "Category": "Clipe da NVIDIA",
+  "CategoryIcon": "imgs/action",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "8.0"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "disabled"
+  },
+  "Actions": [
+    {
+      "Name": "Salvar clipe",
+      "UUID": "com.fejapa.nvidia-clip.clip",
+      "Icon": "imgs/action",
+      "Tooltip": "Salva os últimos minutos. Segure para ligar ou desligar o replay.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    }
+  ]
+}

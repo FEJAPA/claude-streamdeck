@@ -43,7 +43,7 @@ window.FIELDS = {
     ]
   },
   "project": {
-    "help": "Abre a pasta no editor e mostra as mudanças sem commit.",
+    "help": "Abre a pasta no editor e avisa o que falta: mudanças sem commit e commits sem push. Não envia nada.",
     "fields": [
       {
         "key": "path",

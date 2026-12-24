@@ -4,8 +4,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createDeck } = require('./lib/deck');
-const { run, launch, cleanPath } = require('./lib/system');
+const { launch, cleanPath } = require('./lib/system');
 const gameMode = require('./game-mode');
+const { exists, gitState } = require('./project');
 const faces = require('./faces');
 
 const deck = createDeck(path.join(__dirname, '..'), 'com.fejapa.launcher.');
@@ -15,23 +16,22 @@ const GAME_MODE_FILE = 'game-mode.txt';
 const IMAGE_TYPES = { '.png': 'png', '.jpg': 'jpeg', '.jpeg': 'jpeg', '.gif': 'gif' };
 const EDITORS = ['%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe', '%ProgramFiles%\\Microsoft VS Code\\Code.exe'];
 
-const git = new Map(); // project path -> { at, changes }
-const images = new Map(); // image path -> data URI, or null when unreadable
+const git = new Map(); // project path -> { at, state: gitState() }
+const images = new Map(); // image path -> data URI
 let gameModeOn = false;
 let gameModeBusy = false;
 
 function image(file) {
   if (!file) return null;
   if (!images.has(file)) {
-    let uri = null;
     try {
       const type = IMAGE_TYPES[path.extname(file).toLowerCase()];
       if (!type) throw new Error('use a png, jpg or gif file');
-      uri = `data:image/${type};base64,${fs.readFileSync(file).toString('base64')}`;
+      images.set(file, `data:image/${type};base64,${fs.readFileSync(file).toString('base64')}`);
     } catch (e) {
-      deck.log(`image failed: ${e}`);
+      deck.log(`image failed: ${e}`); // tried again the next time the key is shown
+      return null;
     }
-    images.set(file, uri);
   }
   return images.get(file);
 }
@@ -42,13 +42,7 @@ function face({ kind, settings }) {
   if (kind !== 'project') return null;
   const dir = cleanPath(settings.path);
   const g = git.get(dir);
-  return faces.projectKey(String(settings.name || path.basename(dir) || 'projeto'), g ? g.changes : null);
-}
-
-// Number of changed files, or null when the folder is not a git repository.
-async function gitChanges(dir) {
-  const out = await run('git', ['--no-optional-locks', '-C', dir, 'status', '--porcelain'], 10e3);
-  return out === null ? null : out.split('\n').filter(Boolean).length;
+  return faces.projectKey(String(settings.name || path.basename(dir) || 'projeto'), g ? g.state : null);
 }
 
 async function gitTick() {
@@ -57,10 +51,13 @@ async function gitTick() {
   await Promise.all([...dirs].map(async (dir) => {
     const last = git.get(dir);
     if (last && now - last.at < GIT_MS) return;
-    git.set(dir, { at: now, changes: last ? last.changes : null });
-    git.set(dir, { at: now, changes: await gitChanges(dir) });
+    const mine = { at: now, state: last ? last.state : null };
+    git.set(dir, mine);
+    const state = await gitState(dir);
+    if (git.get(dir) !== mine) return; // a press asked again meanwhile
+    mine.state = state;
+    deck.drawKinds('project');
   }));
-  if (dirs.size) deck.drawKinds('project');
 }
 
 // Without an editor in the settings, VS Code where its installers put it.
@@ -73,6 +70,12 @@ const argsOf = (args) => (Array.isArray(args) ? args.map(String) : String(args |
 async function open(target, args, missing = 'nothing to open: fill in the settings of the key') {
   if (!target) throw new Error(missing);
   return launch(target, args);
+}
+
+async function openProject(settings) {
+  const dir = cleanPath(settings.path);
+  if (dir && !(await exists(dir))) throw new Error(`no such folder: ${dir}`);
+  return dir ? open(editorOf(settings), [dir], 'no editor: VS Code was not found, choose one in the settings of the key') : open('');
 }
 
 async function loadGameMode() {
@@ -102,7 +105,7 @@ function press(context, { kind, settings }) {
     const dir = cleanPath(settings.path);
     if (git.has(dir)) git.get(dir).at = 0;
     gitTick();
-    deck.report(context, dir ? open(editorOf(settings), [dir], 'no editor: VS Code was not found, choose one in the settings of the key') : open(''));
+    deck.report(context, openProject(settings));
   }
 }
 

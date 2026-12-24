@@ -28,8 +28,8 @@ class Canvas {
 }
 
 const FONT = {
-  A: '010101111101101', D: '110101101101110', L: '100100100100111', U: '101101101101111', C: '011100100100011', E: '111100110100111', G: '011100101101011', I: '111010010010111',
-  J: '001001001101010', M: '1000111011101011000110001', O: '111101101101111', P: '110101110100100', R: '110101110101101',
+  A: '010101111101101', D: '110101101101110', L: '100100100100111', U: '101101101101111', C: '011100100100011', E: '111100110100111', F: '111100110100100', 1: '010110010010111', G: '011100101101011', I: '111010010010111',
+  J: '001001001101010', N: '10011101101110011001', 'Á': '010101111101101', M: '1000111011101011000110001', O: '111101101101111', P: '110101110100100', R: '110101110101101',
   S: '011100010001110', T: '111010010010010', 'Ó': '111101101101111',
 };
 
@@ -39,7 +39,7 @@ function label(cv, str, color, back) {
   let x = Math.floor((N - [...str].reduce((sum, ch) => sum + wide(ch) + 1, -1)) / 2);
   for (const ch of str) {
     [...FONT[ch]].forEach((b, i) => b === '1' && cv.px(x + (i % wide(ch)), 30 + Math.floor(i / wide(ch)), color));
-    if (ch === 'Ó') cv.px(x + 2, 28, color);
+    if ('ÓÁ'.includes(ch)) cv.px(x + 2, 28, color);
     x += wide(ch) + 1;
   }
 }
@@ -226,6 +226,83 @@ function claude(f) {
   return cv;
 }
 
+// A racing car seen from behind on the straight, sparks under the floor.
+const RACER = [
+  '...rrrrrrrrrrrr...',
+  '...rwwwwwwwwwwr...',
+  '...r....kk....r...',
+  '...r...rkkr...r...',
+  '.......rrrr.......',
+  'kkkk..rrrrrr..kkkk',
+  'kddk.rrrwwrrr.kddk',
+  'kddkrrrrwwrrrrkddk',
+  'kddkddddyyddddkddk',
+  'kddk.rrrrrrrr.kddk',
+  'kkkk..k.kk.k..kkkk',
+];
+
+function racing(f) {
+  const cv = new Canvas('#5CB8F2');
+  cv.rect(0, 0, N, 5, '#2F8FD8');
+  cv.disc(29, 4, 2.6, () => '#FFE9A8');
+  // grandstand with the crowd, then the grass
+  cv.rect(0, 7, N, 5, '#33405F');
+  for (let x = 0; x < N; x += 1) if (x % 3 !== 2) cv.px(x, 8 + ((x + f) % 2), ['#FFD23F', '#FFFFFF', '#E5334B'][(x * 7) % 3]);
+  cv.rect(0, 12, N, 16, '#2E9E4F');
+  // the track widens toward the viewer, its kerbs running back
+  for (let y = 12; y < 28; y++) {
+    const half = 3 + (y - 12) * 1.05;
+    const near = Math.floor((y * y) / 60 - f) & 1;
+    for (let x = 0; x < N; x++) {
+      const d = Math.abs(x - 17.5);
+      if (d < half) cv.px(x, y, '#4A4D57');
+      else if (d < half + 1 + (y - 12) / 7) cv.px(x, y, near ? '#FFFFFF' : '#E5334B');
+    }
+    if ((y + 8 - f) % 4 < 2) cv.rect(17, y, 2, 1, '#E8E8E8');
+  }
+  const y = 15 + (f % 4 === 1 ? 1 : 0);
+  cv.rect(9, 26, 18, 1, '#2C2E35');
+  cv.art(9, y, RACER, { r: '#E5334B', w: '#FFFFFF', k: '#16171C', d: '#33353D', y: f % 2 ? '#FF3B30' : '#7D1F1E' });
+  [[14, 0], [20, 3], [17, 5]].forEach(([x, k]) => {
+    if ((f + k) % 3 === 0) return;
+    cv.px(x + ((f + k) % 2), 26 + ((f + k) % 2), '#FFE066');
+    cv.px(x + 2 - ((f * k) % 3), 27, '#FF9F1C');
+  });
+  label(cv, 'F1', '#FFFFFF', '#7A1020');
+  return cv;
+}
+
+// Clawd shows a chart: the columns move and a line climbs over them.
+function stats(f) {
+  const cv = new Canvas('#0E2A47');
+  for (let x = 0; x < N; x += 6) cv.rect(x, 0, 1, 28, '#143659');
+  for (let y = 3; y < 28; y += 6) cv.rect(0, y, N, 1, '#143659');
+  // board
+  cv.rect(12, 2, 23, 21, '#C9D6E6');
+  cv.rect(13, 3, 21, 19, '#12203A');
+  const heights = [5, 8, 6, 11, 14];
+  const colors = ['#5CA8FF', '#3FC9C9', '#6FBF73', '#FFC93C', '#FF8A5C'];
+  heights.forEach((h, i) => {
+    const tall = h + [0, 1, 2, 1, 0, -1, -2, -1][(f + i * 3) % 8];
+    cv.rect(14 + i * 4, 21 - tall, 3, tall, colors[i]);
+    cv.rect(14 + i * 4, 21 - tall, 3, 1, '#FFFFFF');
+  });
+  // the newest point blinks
+  cv.px(31, 4, f % 2 ? '#FFFFFF' : '#FF5D8F');
+  cv.rect(15, 23, 1, 4, '#8396B3');
+  cv.rect(31, 23, 1, 4, '#8396B3');
+  cv.rect(0, 26, N, 2, '#0A1D33');
+  // Clawd, with a pointer
+  const y = 15 + (f % 4 < 2 ? 0 : 1);
+  cv.rect(1, y, 10, 7, '#D97757');
+  [2, 4, 7, 9].forEach((x) => cv.rect(x, y + 7, 1, 26 - y - 7, '#D97757'));
+  [3, 8].forEach((x) => cv.rect(x, y + (f === 5 ? 3 : 2), 1, f === 5 ? 1 : 2, '#1F1E1D'));
+  const up = [0, 1, 2, 3, 3, 2, 1, 0][f];
+  for (let i = 0; i < 5; i++) cv.px(11 + i, y + 3 - Math.floor((i * (2 + up)) / 4), '#FFE9A8');
+  label(cv, 'ANÁLISES', '#DDEBFF', '#081828');
+  return cv;
+}
+
 // Standard GIF LZW.
 function lzw(pixels, min) {
   const out = [];
@@ -298,7 +375,7 @@ function gif(frames, delayCs) {
   return Buffer.from(bytes);
 }
 
-const scenes = { claude: [claude, 16], pc: [pc, 14], projects: [projects, 14], games: [games, 18], memory: [memory, 32] };
+const scenes = { claude: [claude, 16], pc: [pc, 14], projects: [projects, 14], games: [games, 18], memory: [memory, 32], racing: [racing, 8], stats: [stats, 14] };
 for (const [name, [draw, delay]] of Object.entries(scenes)) {
   const buf = gif(Array.from({ length: 8 }, (_, f) => draw(f)), delay);
   fs.writeFileSync(path.join(OUT, `${name}.gif`), buf);

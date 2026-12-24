@@ -1,13 +1,14 @@
 'use strict';
-// Claude on the Stream Deck: plan limits, tokens, Clawd, and the open Claude
-// Code sessions with their agents. Reads local files only (see usage.js and
-// sessions.js); the one connection it makes is to the Stream Deck app.
+// Claude on the Stream Deck: plan limits, tokens, how it is used over weeks,
+// Clawd, and the open Claude Code sessions with their agents. Reads local files
+// only (see usage.js, stats.js and sessions.js); the one connection it makes is to the Stream Deck app.
 const os = require('node:os');
 const path = require('node:path');
 const { createDeck } = require('./lib/deck');
 const { launch, startMenuApp } = require('./lib/system');
 const usage = require('./usage');
 const sessions = require('./sessions');
+const stats = require('./stats');
 const faces = require('./faces');
 
 const deck = createDeck(path.join(__dirname, '..'), 'com.fejapa.claude-deck.');
@@ -19,6 +20,9 @@ const TOKEN_VIEWS = ['today', 'window', 'week', 'models'];
 const PHRASES = ['oi!', 'bora!', 'e aí?', 'foco!', 'café?'];
 const REFRESH_MS = 10e3;
 const SESSIONS_MS = 2e3;
+const USAGE_OLD_MS = 5 * 60e3; // read before the keys were hidden: not shown as today's
+const STATS_MS = 60e3;
+const STATS_OLD_MS = 10 * 60e3; // unread for this long, the numbers are too old
 const FRAME_MS = 600;
 const SPRITE_MS = 300;
 const POKE_MS = 2400;
@@ -26,7 +30,9 @@ const COMBO_MS = 1200; // presses closer than this count as one combo
 const SLEEP_MS = 5 * 60e3; // idle this long and Clawd falls asleep
 const AWAY_MS = 10e3; // sessions not read for this long: the keys were hidden
 
+const used = { report: null, progress: 0, at: 0, readAt: 0, failed: false, period: 0 }; // for the 'stats' keys; period: index into stats.PERIODS
 let summary = null;
+let summaryAt = 0;
 let limits = null;
 let frame = 0;
 let frameTimer = null;
@@ -55,7 +61,7 @@ const alertState = () => (waiting() ? 'waiting' : unseen().length ? 'done' : bus
 function mood(now) {
   if (!limits) return 'calm';
   const live = [limits.five, limits.week, limits.model].filter((w) => w && !(w.resetsAt && w.resetsAt <= now));
-  const max = Math.max(0, ...live.map((w) => w.pct));
+  const max = Math.round(Math.max(0, ...live.map((w) => w.pct))); // as the keys show it
   return max >= 85 ? 'panic' : max >= 60 ? 'tense' : 'calm';
 }
 
@@ -71,7 +77,8 @@ function clawdFace(now) {
   return faces.clawdKey({ mood: mood(now), active: n > 0, frame, caption, jump: poked && !dizzy, pose: dizzy ? 'dizzy' : asleep ? 'sleep' : '' });
 }
 
-function face({ kind, settings }, now, context) {
+function face({ kind, settings, page }, now, context) {
+  if (now - summaryAt > USAGE_OLD_MS) summary = null;
   const left = !!settings.left;
   switch (kind) {
     case 'limit5h':
@@ -84,6 +91,8 @@ function face({ kind, settings }, now, context) {
     }
     case 'tokens':
       return faces.tokensKey(TOKEN_VIEWS.includes(settings.view) ? settings.view : TOKEN_VIEWS[0], summary, now, !!settings.detail);
+    case 'stats':
+      return faces.statsKey(statsView(settings), used.report, stats.PERIODS[used.period], { page, progress: used.progress, failed: used.failed, stale: used.failed && !!used.report && now - used.readAt > STATS_OLD_MS });
     case 'clawd':
       return clawdFace(now);
     case 'alert':
@@ -177,12 +186,38 @@ function pokeClawd() {
   refresh();
 }
 
+const statsView = (settings) => (faces.STATS_VIEWS.includes(settings.view) ? settings.view : 'projects');
+
+function statsTick() {
+  if (!hasKind('stats') || Date.now() - used.at < STATS_MS) return;
+  used.at = Date.now();
+  stats.ask((news) => {
+    Object.assign(used, { failed: false }, news, news.report ? { readAt: Date.now() } : {});
+    drawKinds('stats');
+  }, (why) => {
+    log(`stats failed: ${why}`);
+    used.failed = true;
+    drawKinds('stats');
+  });
+}
+
+// The lists turn their page; any other key changes the period of them all.
+function pressStats(key) {
+  if (['projects', 'tools'].includes(statsView(key.settings))) key.page = (key.page || 0) + 1;
+  else {
+    used.period = (used.period + 1) % stats.PERIODS.length;
+    for (const k of keys.values()) k.page = 0;
+  }
+  drawKinds('stats');
+}
+
 function press(context, key) {
   if (key.kind === 'session') pressSession(context, key.pressed);
   else if (key.kind === 'crew') {
     go(view.mode === 'crew' ? 'list' : 'crew');
     drawKinds('session', 'crew');
   } else if (key.kind === 'clawd') pokeClawd();
+  else if (key.kind === 'stats') pressStats(key);
   else if (key.kind === 'alert') {
     openSession(context, waiting() || unseen()[0]); // the one that asks, else the one that just finished
     syncAnimation();
@@ -219,6 +254,7 @@ async function refresh() {
     await usage.scan();
     limits = usage.readLimits(LIMITS_FILE); // the scan may have found newer ones
     summary = usage.summarize(Date.now(), limits && limits.five ? limits.five.resetsAt : 0);
+    summaryAt = Date.now();
   } catch (e) {
     log(`refresh failed: ${e && e.stack ? e.stack : e}`);
   }
@@ -258,6 +294,7 @@ deck.run({
   appear() {
     refresh();
     sessionTick();
+    statsTick();
     drawKinds('session'); // each new key shifts what the others show
   },
   disappear() {
@@ -277,3 +314,4 @@ deck.run({
 });
 setInterval(refresh, REFRESH_MS);
 setInterval(sessionTick, SESSIONS_MS);
+setInterval(statsTick, REFRESH_MS);

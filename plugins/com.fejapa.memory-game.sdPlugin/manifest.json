@@ -1,6 +1,6 @@
 {
   "Name": "Jogo da memória",
-  "Version": "1.0.0.0",
+  "Version": "1.1.0.0",
   "Author": "Fejapa",
   "Description": "Ache os pares nas teclas.",
   "UUID": "com.fejapa.memory-game",

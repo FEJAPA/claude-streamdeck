@@ -1,0 +1,43 @@
+{
+  "Name": "F1 25 ao vivo",
+  "Version": "1.1.0.0",
+  "Author": "Fejapa",
+  "Description": "A corrida do F1 25 nas teclas.",
+  "UUID": "com.fejapa.f1-telemetry",
+  "Icon": "imgs/plugin",
+  "Category": "F1 25 ao vivo",
+  "CategoryIcon": "imgs/action",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "8.0"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "disabled"
+  },
+  "Actions": [
+    {
+      "Name": "Dado da corrida",
+      "UUID": "com.fejapa.f1-telemetry.data",
+      "Icon": "imgs/action",
+      "Tooltip": "Um dado ao vivo por tecla.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ const POLL = 2300;
 test('claude-deck', async (t) => {
   let list = [session(1, 'busy', { agents: [1, 2, 3, 4, 5].map((i) => agent(i, i < 5)), compacts: 2, compactedAt: now - 6e4 }), session(2), session(3)];
   const opened = [];
+  const asked = []; // the questions of the stats keys
   fs.mkdirSync(path.join(temp, '.claude-deck'), { recursive: true });
   const resetsAt = new Date(now + 3600e3).toISOString();
   fs.writeFileSync(path.join(temp, '.claude-deck', 'limits.json'), JSON.stringify({ windows: [{ label: '5-hour limit', percentUsed: 33, resetsAt }, { label: 'Weekly · all models', percentUsed: 90, resetsAt }, { label: 'Weekly · Opus', percentUsed: 61, resetsAt }] }));
@@ -20,6 +21,7 @@ test('claude-deck', async (t) => {
     load('lib/system.js').launch = async (target) => opened.push(target) > 0;
     load('lib/system.js').startMenuApp = async (name) => `shell:${name}`;
     load('sessions.js').read = async () => list;
+    load('stats.js').ask = (...how) => asked.push(how);
   });
   const link = (i) => `claude://code/continue?session=local_${i}`;
 
@@ -48,6 +50,24 @@ test('claude-deck', async (t) => {
     assert.equal(deck.sent.findLast((m) => m.event === 'setSettings').payload.left, true);
   });
   await t.test('tokens follow their view', () => assert.match(deck.face('tokens'), /7 DIAS/));
+  await t.test('how Claude is used: nothing is read before a key shows it', () => {
+    assert.equal(asked.length, 0);
+    deck.appear('stats', 'record', { view: 'record' });
+    deck.appear('stats', 'other', { view: 'nenhuma' });
+    assert.equal(asked.length, 1);
+    const [[onNews, onFault]] = asked;
+    onNews({ progress: 42 });
+    assert.match(deck.face('record'), /42%/);
+    onFault('no thread');
+    assert.match(deck.face('record'), /não deu/);
+    assert.match(deck.log(), /stats failed: no thread/);
+    const period = { from: now, projects: [{ name: 'loja', share: 100 }] };
+    onNews({ report: { periods: { 7: period, 30: period, 0: period }, change: null, record: { day: now, tokens: 2.5e6 } } });
+    assert.match(deck.face('record'), /RECORDE[^]*2,5M/);
+    assert.match(deck.face('record'), /stroke="#D97757"/); // the frame of the group
+    assert.match(deck.face('other'), /PROJETOS[^]*loja/);
+    for (const c of ['record', 'other']) deck.emit('willDisappear', c);
+  });
   await t.test('sessions, agents and alert', () => {
     assert.match(deck.face('k0'), /Sessao1/);
     assert.match(deck.face('k2'), /Sessao3/);

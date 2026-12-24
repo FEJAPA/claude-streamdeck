@@ -15,7 +15,8 @@ const C = {
 };
 const FONT = 'font-family="Segoe UI, Arial, sans-serif"';
 
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// What XML does not allow at all would spoil the whole picture.
+const esc = (s) => String(s).replace(/[\0-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function svg(body) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" fill="${C.bg}"/>${body}</svg>`;
@@ -37,4 +38,10 @@ const fit = (str, max) => Math.min(max, Math.floor(132 / (Math.max(1, str.length
 // Font size for a bold line to stay inside the key; capitals are wider.
 const snug = (str, max) => Math.min(max, Math.floor(136 / [...str].reduce((w, c) => w + (/[^\u0000-\u024F…]/u.test(c) ? 1.4 : /[MW@%]/.test(c) ? 0.98 : /[A-ZÀ-Ý&mw]/.test(c) ? 0.74 : 0.53), 0.01)));
 
-module.exports = { C, svg, text, rect, dataUri, fit, snug };
+// Cut to so many letters, with an ellipsis.
+const cutTo = (str, letters) => {
+  const all = [...String(str)];
+  return all.length > letters ? `${all.slice(0, letters - 1).join('').trimEnd()}…` : all.join('');
+};
+
+module.exports = { C, FONT, esc, cutTo, svg, text, rect, dataUri, fit, snug };

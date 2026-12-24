@@ -1,0 +1,58 @@
+{
+  "Name": "GitHub e GitLab",
+  "Version": "1.1.0.0",
+  "Author": "Fejapa",
+  "Description": "Pull requests, merge requests, testes e contribuições.",
+  "UUID": "com.fejapa.repos",
+  "Icon": "imgs/plugin",
+  "Category": "GitHub e GitLab",
+  "CategoryIcon": "imgs/action",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "8.0"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "disabled"
+  },
+  "Actions": [
+    {
+      "Name": "GitHub",
+      "UUID": "com.fejapa.repos.github",
+      "Icon": "imgs/action",
+      "Tooltip": "PRs abertos, revisões, testes e contribuições. Pressione para abrir o que precisa de você.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    },
+    {
+      "Name": "GitLab",
+      "UUID": "com.fejapa.repos.gitlab",
+      "Icon": "imgs/action",
+      "Tooltip": "MRs abertos, revisões, testes e atividade. Pressione para abrir o que precisa de você.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    }
+  ]
+}

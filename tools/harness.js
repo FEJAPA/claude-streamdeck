@@ -7,7 +7,7 @@ const path = require('node:path');
 const cp = require('node:child_process');
 const { EventEmitter } = require('node:events');
 
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-streamdeck-'));
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'streamdeck-plugins-'));
 process.on('exit', () => fs.rmSync(temp, { recursive: true, force: true }));
 process.env.USERPROFILE = temp;
 process.env.HOME = temp;

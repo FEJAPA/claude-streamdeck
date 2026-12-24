@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Configuração da tecla</title>
+<style>
+  body { margin: 0; padding: 8px 12px; background: #2d2d2d; color: #d8d8d8; font: 12px/1.45 "Segoe UI", Arial, sans-serif; }
+  label { display: block; margin: 10px 0 3px; font-weight: 600; }
+  input[type=text], select, textarea { width: 100%; box-sizing: border-box; padding: 5px 6px; background: #3d3d3d; color: #fff; border: 1px solid #555; border-radius: 3px; font: inherit; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #d97757; outline-offset: 0; }
+  textarea { height: 52px; resize: vertical; }
+  .check { display: flex; gap: 6px; align-items: center; }
+  .check input { margin: 0; }
+  small { display: block; margin-top: 3px; color: #a8a49b; }
+  p { margin: 4px 0 8px; }
+</style>
+</head>
+<body>
+<p id="help"></p>
+<form id="form" onsubmit="return false"></form>
+<script src="fields.js"></script>
+<script src="inspector.js"></script>
+</body>
+</html>

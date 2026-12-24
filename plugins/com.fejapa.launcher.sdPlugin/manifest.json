@@ -1,6 +1,6 @@
 {
   "Name": "Atalhos",
-  "Version": "1.0.0.0",
+  "Version": "1.1.0.0",
   "Author": "Fejapa",
   "Description": "Abre programas, jogos e projetos, e liga um modo jogo.",
   "UUID": "com.fejapa.launcher",
@@ -43,7 +43,7 @@
       "Name": "Projeto",
       "UUID": "com.fejapa.launcher.project",
       "Icon": "imgs/action",
-      "Tooltip": "Abre a pasta no editor e mostra as mudanças sem commit.",
+      "Tooltip": "Abre a pasta no editor e avisa o que falta: mudanças sem commit e commits sem push. Não envia nada.",
       "Controllers": [
         "Keypad"
       ],

@@ -12,6 +12,7 @@ const deck = createDeck(path.join(__dirname, '..'), 'com.fejapa.discord-keys.');
 const FKEY = { mic: 13, som: 14 };
 const ANIM_MS = 450;
 const FILE = 'discord.json';
+const PROGRAMS = ['Discord.exe', 'DiscordPTB.exe', 'DiscordCanary.exe'];
 
 const state = { mute: false, deaf: false, changedAt: 0, timer: null, pending: 0, before: null };
 const partOf = (key) => (key.settings.part === 'som' ? 'som' : 'mic');
@@ -42,6 +43,12 @@ function flip(part) {
   else set(!state.mute, false);
 }
 
+// null when Windows did not say.
+async function isOpen() {
+  const found = await Promise.all(PROGRAMS.map(isRunning));
+  return found.includes(true) || (found.includes(null) ? null : false);
+}
+
 async function press(context, key) {
   const part = partOf(key);
   // Presses in a row share the state from before the first, to go back to.
@@ -49,10 +56,10 @@ async function press(context, key) {
   state.pending += 1;
   pressFKey(Number(key.settings.fkey) || FKEY[part]);
   flip(part);
-  const running = await isRunning('Discord.exe');
+  const running = await isOpen();
   state.pending -= 1;
-  if (running) return;
-  deck.log('Discord.exe is not running');
+  if (running !== false) return; // null: Windows did not say, and the shortcut was pressed anyway
+  deck.log('Discord is not running');
   set(state.before.mute, state.before.deaf);
   deck.send({ event: 'showAlert', context });
 }

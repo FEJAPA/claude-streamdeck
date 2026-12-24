@@ -2,7 +2,7 @@
 // Written by tools/build-manifests.js.
 window.FIELDS = {
   "sensor": {
-    "help": "GPU e VRAM precisam de placa NVIDIA.",
+    "help": "GPU e VRAM precisam de placa NVIDIA. A temperatura da CPU aparece enquanto o MSI Afterburner está aberto.",
     "fields": [
       {
         "key": "view",
@@ -24,6 +24,10 @@ window.FIELDS = {
           [
             "ram",
             "RAM"
+          ],
+          [
+            "all",
+            "GPU, CPU e RAM numa tecla"
           ]
         ]
       }

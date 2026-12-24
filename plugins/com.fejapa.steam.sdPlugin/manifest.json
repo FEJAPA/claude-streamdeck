@@ -1,0 +1,43 @@
+{
+  "Name": "Steam",
+  "Version": "1.1.0.0",
+  "Author": "Fejapa",
+  "Description": "Amigos online e horas jogadas.",
+  "UUID": "com.fejapa.steam",
+  "Icon": "imgs/plugin",
+  "Category": "Steam",
+  "CategoryIcon": "imgs/action",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "8.0"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "disabled"
+  },
+  "Actions": [
+    {
+      "Name": "Steam",
+      "UUID": "com.fejapa.steam.steam",
+      "Icon": "imgs/action",
+      "Tooltip": "Pressione os amigos para abrir a lista; as horas, para ver os jogos.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    }
+  ]
+}

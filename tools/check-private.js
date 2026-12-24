@@ -12,9 +12,10 @@ const RULES = [
   ['user folder', /[A-Za-z]:[\\/]+Users[\\/]+(?!\.\.\.)[\w.-]+/],
   ['drive path', /\b[D-Z]:[\\/]{1,2}[\w ]{2,}/],
   ['e-mail', /[\w.+-]+@[\w-]+\.[a-z]{2,}/i],
-  ['key', /\b(sk-[\w-]{16,}|gh[pousr]_\w{20,}|AKIA[0-9A-Z]{16})/],
-  ['private word', new RegExp(`(?<![\\w])(${words.map(escape).join('|')})(?![\\w])`, 'i')],
+  ['key', /\b(sk-[\w-]{16,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AKIA[0-9A-Z]{16}|glpat-[\w.-]{16,})/],
+  ['key of 32 letters and digits', /(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/i],
 ];
+if (words.length) RULES.push(['private word', new RegExp(`(?<![\\w])(${words.map(escape).join('|')})(?![\\w])`, 'i')]);
 let found = 0;
 
 for (const entry of fs.readdirSync(ROOT, { recursive: true, withFileTypes: true })) {
